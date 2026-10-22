@@ -1,0 +1,41 @@
+[project]
+name = "ai-music-detector"
+version = "0.1.0"
+description = "Detecting AI-generated music, and seeing how far the detector can be fooled"
+readme = "README.md"
+authors = [
+    { name = "Martin", email = "martin.lepadanc@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.5.4",
+    "torch>=2.14.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.9.24,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "PTH", "PL", "N"]
+ignore = [
+    "PLR2004",
+    "N803", "N806",  # tensors are named like in the maths: X, W, S
+    "RUF001", "RUF002", "RUF003",  # ×, ω, Σ… in docstrings and comments are intended
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "exercices"]
+pythonpath = ["exercices"]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "pytest>=9.1.1",
+    "ruff>=0.17.2",
+]
