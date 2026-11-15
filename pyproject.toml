@@ -31,6 +31,7 @@ ignore = [
     "PLR2004",
     "N803", "N806",  # tensors are named like in the maths: X, W, S
     "RUF001", "RUF002", "RUF003",  # ×, ω, Σ… in docstrings and comments are intended
+    "N812"
 ]
 
 [tool.pytest.ini_options]
