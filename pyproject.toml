@@ -8,8 +8,12 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "encodec>=0.1.1",
+    "matplotlib>=3.11.2",
     "numpy>=2.5.4",
+    "soundfile>=0.14.0",
     "torch>=2.14.1",
+    "torchaudio>=2.11.1",
 ]
 
 [build-system]
@@ -30,8 +34,7 @@ ignore = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "exercices"]
-pythonpath = ["exercices"]
+testpaths = ["tests"]
 
 [dependency-groups]
 dev = [
