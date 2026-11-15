@@ -8,9 +8,12 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "descript-audio-codec>=1.0.0",
     "encodec>=0.1.1",
+    "huggingface-hub>=2.4.0",
     "matplotlib>=3.11.2",
     "numpy>=2.5.4",
+    "polars>=2.1.0",
     "soundfile>=0.14.0",
     "torch>=2.14.1",
     "torchaudio>=2.11.1",

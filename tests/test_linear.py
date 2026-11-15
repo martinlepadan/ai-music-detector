@@ -2,7 +2,7 @@ import pytest
 import torch
 from torch.utils.data import DataLoader
 
-from ai_music_detector.linear_detector import FakeprintDataset, LinearDetector, preprocess
+from ai_music_detector.models.linear import FakeprintDataset, LinearDetector, preprocess
 
 
 def test_preprocess_gives_unit_norm_rows():

@@ -2,7 +2,7 @@ import pytest
 import torch
 from torch.utils.data import DataLoader
 
-from ai_music_detector.linear_detector import FakeprintDataset, LinearDetector
+from ai_music_detector.models.linear import FakeprintDataset, LinearDetector
 from ai_music_detector.train import accuracy, predict, train_one_epoch
 
 

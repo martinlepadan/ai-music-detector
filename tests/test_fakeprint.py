@@ -3,8 +3,8 @@ import math
 import pytest
 import torch
 
-from ai_music_detector.fakeprint import average_spectrum_db, crop_band, fakeprint, lower_hull
-from ai_music_detector.peaks import decoder_peak_frequencies, frequency_to_bin, peak_contrast
+from ai_music_detector.dsp.fakeprint import average_spectrum_db, crop_band, fakeprint, lower_hull
+from ai_music_detector.dsp.peaks import decoder_peak_frequencies, frequency_to_bin, peak_contrast
 
 N_FFT = 16_384
 

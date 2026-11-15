@@ -1,13 +1,13 @@
 import sys
-from pathlib import Path
 
 import torch
 from torch.optim import Adam
 from torch.utils.data import DataLoader
 
-from ai_music_detector.fakeprint import crop_band
-from ai_music_detector.fetch_data import load_authors_fakeprints
-from ai_music_detector.linear_detector import FakeprintDataset, LinearDetector, preprocess
+from ai_music_detector.data.authors import load_authors_fakeprints
+from ai_music_detector.dsp.fakeprint import crop_band
+from ai_music_detector.models.linear import FakeprintDataset, LinearDetector, preprocess
+from ai_music_detector.paths import CHECKPOINTS_DIR
 from ai_music_detector.train import accuracy, predict, train_one_epoch
 
 # AI source -> (human source at the same sample rate, fmin, fmax in Hz)
@@ -16,7 +16,6 @@ BANDS = {
     "udio_v120": ("human_16000", 1000, 7000),
     "suno_v5": ("human_44100", 5000, 16000),
 }
-CHECKPOINTS = Path(__file__).parents[1] / "checkpoints"
 
 
 def load_dataset(ai_source: str, split: str) -> FakeprintDataset:
@@ -76,7 +75,7 @@ def main(ai_source: str, epochs: int = 20) -> None:
     test_acc = accuracy(probs, labels)
     print(f"test acc {test_acc:.2%} on {len(test_dataset)} tracks")
 
-    checkpoint = CHECKPOINTS / f"linear_{ai_source}.pt"
+    checkpoint = CHECKPOINTS_DIR / f"linear_{ai_source}.pt"
     checkpoint.parent.mkdir(parents=True, exist_ok=True)
     torch.save(model.state_dict(), checkpoint)
     print(f"weights saved to {checkpoint}")

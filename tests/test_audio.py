@@ -5,7 +5,7 @@ import pytest
 import soundfile as sf
 import torch
 
-from ai_music_detector.audio import (
+from ai_music_detector.dsp.audio import (
     amplitude_spectrogram_db,
     load_audio,
     mix_to_mono,

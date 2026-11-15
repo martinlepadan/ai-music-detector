@@ -1,7 +1,7 @@
 import pytest
 import torch
 
-from ai_music_detector.peaks import decoder_peak_frequencies, frequency_to_bin, peak_contrast
+from ai_music_detector.dsp.peaks import decoder_peak_frequencies, frequency_to_bin, peak_contrast
 
 
 def test_encodec_has_161_peaks_every_75_hz():

@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import torch
 
-from ai_music_detector.fetch_data import AUTHORS_DATA, load_authors_fakeprints
+from ai_music_detector.data.authors import AUTHORS_DATA, load_authors_fakeprints
 
 
 def write_npz(path, fakeprints, sample_rate=16_000):
