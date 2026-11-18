@@ -55,7 +55,14 @@ class RobustDetector(nn.Module):
         self.bias = nn.Parameter(torch.tensor([0.5]))
 
     def forward(self, fakeprints: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        cross_corr = F.conv1d(fakeprints.unsqueeze(1), self.weight.view(1, 1, -1), padding="same").squeeze(1)
+        n_bins = fakeprints.shape[1]
+        L = 2 * n_bins
+        fourier_fakeprints = torch.fft.rfft(fakeprints, L)
+        fourier_weights = torch.fft.rfft(self.weight, L)
+        cross_corr = torch.fft.irfft(fourier_fakeprints * fourier_weights.conj(), L)
+        cross_corr = torch.roll(cross_corr, (n_bins - 1) // 2, dims=-1)
+        cross_corr = cross_corr[..., :n_bins]
+
         logits = cross_corr.max(dim=1).values + self.bias
         return logits, cross_corr
 

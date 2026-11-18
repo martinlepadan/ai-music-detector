@@ -21,6 +21,13 @@ AUTHORS_REPO_URL = "https://github.com/thomas0barand/robust-deepfake-detector.gi
 AUTHORS_COMMIT = "c4aa1df01a183f59fa98fcc085fb1cddafb6e5a3"
 AUTHORS_DATA = AUTHORS_REPO / "data"
 
+# AI source -> (human source at the same sample rate, fmin, fmax in Hz of the band the detectors look at)
+BANDS = {
+    "suno_v3_5": ("human_16000", 1000, 7000),
+    "udio_v120": ("human_16000", 1000, 7000),
+    "suno_v5": ("human_44100", 5000, 16000),
+}
+
 
 def fetch_authors_data(dest: Path = AUTHORS_REPO) -> None:
     """Clone only the data/ and checkpoints/ folders of the authors' repo at AUTHORS_COMMIT into `dest`.
@@ -74,6 +81,28 @@ def load_authors_fakeprints(
     factors = torch.from_numpy(np.concatenate(factors)).float()
     finite = fakeprints.isfinite().all(dim=1)
     return fakeprints[finite], factors[finite], rates.pop()
+
+
+def load_ai_vs_human(
+    ai_source: str, split: str, kind: str = "noattack", root: Path = AUTHORS_DATA
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, int]:
+    """Fakeprints of `ai_source` (label 1.) then of its human counterpart in BANDS (label 0.).
+
+    Returns full-spectrum fakeprints (N, 8193), labels (N,), attack factors (N,) and the sample rate.
+    """
+    human_source = BANDS[ai_source][0]
+    ai_fakeprints, ai_factors, ai_rate = load_authors_fakeprints(ai_source, split, kind, root)
+    human_fakeprints, human_factors, human_rate = load_authors_fakeprints(human_source, split, kind, root)
+    if ai_rate != human_rate:
+        raise ValueError(f"{ai_source} is at {ai_rate} Hz but {human_source} at {human_rate} Hz")
+
+    labels = torch.cat([torch.ones(len(ai_fakeprints)), torch.zeros(len(human_fakeprints))])
+    return (
+        torch.cat([ai_fakeprints, human_fakeprints]),
+        labels,
+        torch.cat([ai_factors, human_factors]),
+        ai_rate,
+    )
 
 
 if __name__ == "__main__":
