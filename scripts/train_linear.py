@@ -11,18 +11,26 @@ from ai_music_detector.paths import CHECKPOINTS_DIR
 from ai_music_detector.train import accuracy, predict, train_one_epoch
 
 
-def load_dataset(ai_source: str, split: str) -> FakeprintDataset:
-    """Preprocessed `noattack` fakeprints of `ai_source` (label 1.) and of its human counterpart (label 0.),
+def load_dataset(
+    ai_source: str, split: str, kind: str = "noattack", filter_factor: tuple[float, float] | None = None
+) -> FakeprintDataset:
+    """Preprocessed `kind` fakeprints of `ai_source` (label 1.) and of its human counterpart (label 0.),
     cropped to the band of `BANDS`."""
     _, fmin, fmax = BANDS[ai_source]
-    fakeprints, labels, _, sample_rate = load_ai_vs_human(ai_source, split)
+    fakeprints, labels, factors, sample_rate = load_ai_vs_human(ai_source, split, kind)
+    if filter_factor:
+        mask = (factors > filter_factor[0]) & (factors < filter_factor[1])
+        fakeprints = fakeprints[mask]
+        labels = labels[mask]
+
     return FakeprintDataset(preprocess(crop_band(fakeprints, sample_rate, fmin, fmax)), labels)
 
 
-def main(ai_source: str, epochs: int = 20) -> None:
-    """Train the linear detector on the train split of `ai_source`, print the train loss and validation accuracy
-    at each epoch, then the test accuracy, and save the weights in checkpoints/linear_{ai_source}.pt."""
-    dataset = load_dataset(ai_source, "train")
+def main(ai_source: str, kind: str = "noattack", epochs: int = 20) -> None:
+    """Train the linear detector on the `kind` train split of `ai_source`, print the train loss and validation
+    accuracy at each epoch, then the `noattack` test accuracy, and save the weights in
+    checkpoints/linear_{ai_source}_{kind}.pt."""
+    dataset = load_dataset(ai_source, "train", kind)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -50,11 +58,11 @@ def main(ai_source: str, epochs: int = 20) -> None:
     test_acc = accuracy(probs, labels)
     print(f"test acc {test_acc:.2%} on {len(test_dataset)} tracks")
 
-    checkpoint = CHECKPOINTS_DIR / f"linear_{ai_source}.pt"
+    checkpoint = CHECKPOINTS_DIR / f"linear_{ai_source}_{kind}.pt"
     checkpoint.parent.mkdir(parents=True, exist_ok=True)
     torch.save(model.state_dict(), checkpoint)
     print(f"weights saved to {checkpoint}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "noattack")
