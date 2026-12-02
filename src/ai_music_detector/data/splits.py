@@ -9,6 +9,15 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
+from ai_music_detector.paths import PROCESSED_DIR, SONICS_DIR, SUNO_DIR
+
+# AI source -> (split table, audio root, filter) of our audio of that source, for `split_paths`
+AI_AUDIO = {
+    "suno_v3_5": ("sonics.csv", SONICS_DIR, ("algorithm", "chirp-v3.5")),
+    "udio_v120": ("sonics.csv", SONICS_DIR, ("algorithm", "udio-120s")),
+    "suno_v5": ("suno_hf.csv", SUNO_DIR, ("version", "v5")),
+}
+
 
 def group_split(
     tracks: pl.DataFrame, group: str, fractions: tuple[float, float, float] = (0.8, 0.1, 0.1), seed: int = 0
@@ -40,3 +49,24 @@ def write_split(tracks: pl.DataFrame, path: Path) -> None:
         raise FileExistsError(f"{path} is already fixed; delete it by hand to recompute the split")
     path.parent.mkdir(parents=True, exist_ok=True)
     tracks.write_csv(path)
+
+
+def split_paths(
+    table: str,
+    root: Path,
+    split: str,
+    where: tuple[str, str] | None = None,
+    n_tracks: int | None = None,
+) -> list[Path]:
+    """Paths under `root` of the tracks of `split` in data/processed/`table`, sorted, optionally only those whose
+    `where` = (column, value), and only the first `n_tracks`. Tracks under 29 s are left out when the table has a
+    duration (a few FMA files are shorter, or empty)."""
+    tracks = pl.read_csv(PROCESSED_DIR / table).filter(pl.col("split") == split)
+    if where is not None:
+        tracks = tracks.filter(pl.col(where[0]) == where[1])
+    if "duration" in tracks.columns:
+        tracks = tracks.filter(pl.col("duration") >= 29)
+    tracks = tracks.sort("path")
+    if n_tracks is not None:
+        tracks = tracks.head(n_tracks)
+    return [root / p for p in tracks["path"]]

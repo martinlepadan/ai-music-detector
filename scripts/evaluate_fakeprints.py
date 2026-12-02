@@ -2,10 +2,8 @@ import itertools
 
 import torch
 from torch.utils.data import DataLoader
-from train_linear import load_dataset as linear_dataset
-from train_robust import load_dataset as robust_dataset
 
-from ai_music_detector.data.authors import AUTHORS_REPO, BANDS
+from ai_music_detector.data.authors import BANDS, linear_dataset, load_authors_model, robust_dataset
 from ai_music_detector.metrics import bootstrap_ci, precision_recall_f1, roc_auc
 from ai_music_detector.models.linear import LinearDetector
 from ai_music_detector.models.robust import RobustDetector
@@ -22,18 +20,6 @@ def precision(scores: torch.Tensor, labels: torch.Tensor) -> float:
 
 
 METRICS = {"AUC": roc_auc, "F1": f1, "Prec.": precision}
-
-
-def load_authors_model(ai_source: str, n_bins: int, kind: str = "noattack") -> RobustDetector:
-    """The authors' robust detector of `ai_source` trained on `kind`, in our RobustDetector."""
-    checkpoint = AUTHORS_REPO / "checkpoints" / ai_source / kind
-    checkpoint /= "robustdetector-log_stft-use_conv-lamb=0.1.ckpt"
-    state = torch.load(checkpoint, map_location="cpu", weights_only=True)["state_dict"]
-    model = RobustDetector(n_bins)
-    with torch.no_grad():
-        model.weight.copy_(state["linear_proj.weights"][0])
-        model.bias.copy_(state["linear_proj.bias"])
-    return model
 
 
 def main(filter_factor: tuple[float, float] = (0.7, 1.4)) -> None:

@@ -1,10 +1,10 @@
 import sys
 
 import torch
-from compare_fakeprints import held_out_paths
-from evaluate import load_authors_model
 
 from ai_music_detector.attacks.speed import change_speed, continuous_factors
+from ai_music_detector.data.authors import load_authors_model
+from ai_music_detector.data.splits import split_paths
 from ai_music_detector.dsp.audio import load_audio
 from ai_music_detector.dsp.fakeprint import average_spectrum_db, fakeprint
 from ai_music_detector.models.linear import preprocess
@@ -25,8 +25,8 @@ def sped_up_fakeprints(paths: list, factors: torch.Tensor) -> torch.Tensor:
 
 def main(n_tracks: int) -> None:
     sources = {
-        "Suno v5": held_out_paths("suno_hf.csv", SUNO_DIR, n_tracks, "version", "v5"),
-        "FMA": held_out_paths("fma_small.csv", FMA_DIR, n_tracks),
+        "Suno v5": split_paths("suno_hf.csv", SUNO_DIR, "test", ("version", "v5"), n_tracks),
+        "FMA": split_paths("fma_small.csv", FMA_DIR, "test", n_tracks=n_tracks),
     }
     ours = RobustDetector(3222)
     ours.load_state_dict(torch.load(CHECKPOINTS_DIR / "robust_suno_v5_attack.pt", weights_only=True))

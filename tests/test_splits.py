@@ -1,8 +1,11 @@
+from pathlib import Path
+
 import polars as pl
 import pytest
 
+from ai_music_detector.data import splits
 from ai_music_detector.data.sonics import choose_tracks
-from ai_music_detector.data.splits import group_split, write_split
+from ai_music_detector.data.splits import group_split, split_paths, write_split
 from ai_music_detector.paths import PROCESSED_DIR
 
 
@@ -58,6 +61,23 @@ def test_choose_tracks_takes_whole_prompts_and_is_stable():
     assert set(few["filename"]) <= set(more["filename"])
     counts = few.group_by("algorithm", "id").len()["len"]
     assert (counts == 2).all()
+
+
+def test_split_paths_filters_sorts_and_drops_short_tracks(tmp_path, monkeypatch):
+    monkeypatch.setattr(splits, "PROCESSED_DIR", tmp_path)
+    pl.DataFrame(
+        {
+            "path": ["c.mp3", "a.mp3", "b.mp3", "short.mp3", "d.mp3"],
+            "split": ["test", "test", "test", "test", "train"],
+            "genre": ["rock", "rock", "jazz", "rock", "rock"],
+            "duration": [30.0, 30.0, 30.0, 12.0, 30.0],
+        }
+    ).write_csv(tmp_path / "tracks.csv")
+    root = Path("/audio")
+    assert split_paths("tracks.csv", root, "test") == [root / "a.mp3", root / "b.mp3", root / "c.mp3"]
+    assert split_paths("tracks.csv", root, "test", ("genre", "rock")) == [root / "a.mp3", root / "c.mp3"]
+    assert split_paths("tracks.csv", root, "test", n_tracks=1) == [root / "a.mp3"]
+    assert split_paths("tracks.csv", root, "train") == [root / "d.mp3"]
 
 
 @pytest.mark.parametrize(

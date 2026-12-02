@@ -7,10 +7,8 @@ uv run scripts/figure_speed.py
 import matplotlib.pyplot as plt
 import torch
 from torch.utils.data import DataLoader
-from train_linear import load_dataset as linear_dataset
-from train_robust import load_dataset as robust_dataset
 
-from ai_music_detector.data.authors import load_ai_vs_human
+from ai_music_detector.data.authors import linear_dataset, load_ai_vs_human, robust_dataset
 from ai_music_detector.metrics import precision_recall_f1
 from ai_music_detector.models.linear import LinearDetector
 from ai_music_detector.models.robust import RobustDetector

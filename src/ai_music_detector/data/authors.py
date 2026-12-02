@@ -14,7 +14,11 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from torch.utils.data import TensorDataset
 
+from ai_music_detector.dsp.fakeprint import crop_band
+from ai_music_detector.models.linear import FakeprintDataset, preprocess
+from ai_music_detector.models.robust import RobustDetector, factor_to_lag, log_band
 from ai_music_detector.paths import AUTHORS_REPO
 
 AUTHORS_REPO_URL = "https://github.com/thomas0barand/robust-deepfake-detector.git"
@@ -103,6 +107,44 @@ def load_ai_vs_human(
         torch.cat([ai_factors, human_factors]),
         ai_rate,
     )
+
+
+def linear_dataset(
+    ai_source: str, split: str, kind: str = "noattack", filter_factor: tuple[float, float] | None = None
+) -> FakeprintDataset:
+    """Preprocessed `kind` fakeprints of `ai_source` (label 1.) and of its human counterpart (label 0.),
+    cropped to the band of `BANDS`, keeping only the attack factors strictly inside `filter_factor` if given."""
+    _, fmin, fmax = BANDS[ai_source]
+    fakeprints, labels, factors, sample_rate = load_ai_vs_human(ai_source, split, kind)
+    if filter_factor:
+        mask = (factors > filter_factor[0]) & (factors < filter_factor[1])
+        fakeprints, labels = fakeprints[mask], labels[mask]
+    return FakeprintDataset(preprocess(crop_band(fakeprints, sample_rate, fmin, fmax)), labels)
+
+
+def robust_dataset(
+    ai_source: str, split: str, kind: str = "noattack", filter_factor: tuple[float, float] | None = None
+) -> TensorDataset:
+    """(fakeprints, labels, lags) of the `kind` fakeprints of `ai_source` and its human counterpart,
+    on the log-frequency axis of the band of `BANDS`, preprocessed, filtered as in `linear_dataset`."""
+    _, fmin, fmax = BANDS[ai_source]
+    fakeprints, labels, factors, sample_rate = load_ai_vs_human(ai_source, split, kind)
+    if filter_factor:
+        mask = (factors > filter_factor[0]) & (factors < filter_factor[1])
+        fakeprints, labels, factors = fakeprints[mask], labels[mask], factors[mask]
+    fakeprints = preprocess(log_band(fakeprints, sample_rate, fmin, fmax))
+    return TensorDataset(fakeprints, labels, factor_to_lag(factors, fakeprints.shape[1]))
+
+
+def load_authors_model(ai_source: str, n_bins: int, kind: str = "noattack") -> RobustDetector:
+    """The authors' robust detector of `ai_source` trained on `kind`, in our RobustDetector."""
+    checkpoint = AUTHORS_REPO / "checkpoints" / ai_source / kind / "robustdetector-log_stft-use_conv-lamb=0.1.ckpt"
+    state = torch.load(checkpoint, map_location="cpu", weights_only=True)["state_dict"]
+    model = RobustDetector(n_bins)
+    with torch.no_grad():
+        model.weight.copy_(state["linear_proj.weights"][0])
+        model.bias.copy_(state["linear_proj.bias"])
+    return model
 
 
 if __name__ == "__main__":

@@ -4,33 +4,17 @@ import torch
 from torch.optim import Adam
 from torch.utils.data import DataLoader
 
-from ai_music_detector.data.authors import BANDS, load_ai_vs_human
-from ai_music_detector.dsp.fakeprint import crop_band
-from ai_music_detector.models.linear import FakeprintDataset, LinearDetector, preprocess
+from ai_music_detector.data.authors import linear_dataset
+from ai_music_detector.models.linear import LinearDetector
 from ai_music_detector.paths import CHECKPOINTS_DIR
 from ai_music_detector.train import accuracy, predict, train_one_epoch
-
-
-def load_dataset(
-    ai_source: str, split: str, kind: str = "noattack", filter_factor: tuple[float, float] | None = None
-) -> FakeprintDataset:
-    """Preprocessed `kind` fakeprints of `ai_source` (label 1.) and of its human counterpart (label 0.),
-    cropped to the band of `BANDS`."""
-    _, fmin, fmax = BANDS[ai_source]
-    fakeprints, labels, factors, sample_rate = load_ai_vs_human(ai_source, split, kind)
-    if filter_factor:
-        mask = (factors > filter_factor[0]) & (factors < filter_factor[1])
-        fakeprints = fakeprints[mask]
-        labels = labels[mask]
-
-    return FakeprintDataset(preprocess(crop_band(fakeprints, sample_rate, fmin, fmax)), labels)
 
 
 def main(ai_source: str, kind: str = "noattack", epochs: int = 20) -> None:
     """Train the linear detector on the `kind` train split of `ai_source`, print the train loss and validation
     accuracy at each epoch, then the `noattack` test accuracy, and save the weights in
     checkpoints/linear_{ai_source}_{kind}.pt."""
-    dataset = load_dataset(ai_source, "train", kind)
+    dataset = linear_dataset(ai_source, "train", kind)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -52,7 +36,7 @@ def main(ai_source: str, kind: str = "noattack", epochs: int = 20) -> None:
         epoch_val_acc = accuracy(probs, labels)
         print(f"epoch {epoch:>2}/{epochs}  loss {epoch_loss:.4f}  val acc {epoch_val_acc:6.2%}")
 
-    test_dataset = load_dataset(ai_source, "test")
+    test_dataset = linear_dataset(ai_source, "test")
     test_dataloader = DataLoader(test_dataset, batch_size=64, shuffle=False)
     probs, labels = predict(model, test_dataloader, device)
     test_acc = accuracy(probs, labels)
