@@ -12,4 +12,6 @@ SONICS_DIR = RAW_DIR / "sonics"
 SUNO_DIR = RAW_DIR / "suno_hf"
 
 RECONSTRUCTIONS_DIR = ROOT / "data" / "interim" / "reconstructions"
+CLIPS_DIR = ROOT / "data" / "interim" / "clips"
+FAKEPRINTS_DIR = ROOT / "data" / "interim" / "fakeprints"
 PROCESSED_DIR = ROOT / "data" / "processed"
