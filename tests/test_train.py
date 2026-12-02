@@ -2,11 +2,20 @@ import copy
 
 import pytest
 import torch
+from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
+from ai_music_detector.data.clips import SAMPLE_RATE, track_inputs
 from ai_music_detector.models.linear import FakeprintDataset, LinearDetector
 from ai_music_detector.models.robust import RobustDetector, estimate_factor, factor_to_lag, robust_loss
-from ai_music_detector.train import accuracy, predict, predict_robust, train_one_epoch, train_robust_one_epoch
+from ai_music_detector.train import (
+    accuracy,
+    predict,
+    predict_robust,
+    predict_tracks,
+    train_one_epoch,
+    train_robust_one_epoch,
+)
 
 
 def two_blobs(n: int = 200, n_features: int = 10, seed: int = 0) -> FakeprintDataset:
@@ -175,3 +184,41 @@ def test_robust_train_and_predict_on_gpu():
     train_robust_one_epoch(model, loader, torch.optim.Adam(model.parameters(), lr=0.05), "cuda")
     probs, _, factors = predict_robust(model, loader, "cuda")
     assert probs.device.type == factors.device.type == "cpu"
+
+
+class MeanLevel(nn.Module):
+    """A stand-in for the CNN: the logit is the mean of the spectrogram, so a loud excerpt scores higher."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.dropout = nn.Dropout(0.5)
+        self.batch_sizes = []
+
+    def forward(self, spectrograms: torch.Tensor) -> torch.Tensor:
+        self.batch_sizes.append(len(spectrograms))
+        return self.dropout(spectrograms).mean(dim=(1, 2, 3))
+
+
+def noise_clips(levels: list[float], seconds: float = 2.0) -> torch.Tensor:
+    # the noise fades in, so that the excerpts of a track get different scores
+    generator = torch.Generator().manual_seed(0)
+    n_samples = round(seconds * SAMPLE_RATE)
+    noise = torch.randn(len(levels), 2, n_samples, generator=generator) * torch.linspace(0, 1, n_samples) ** 2
+    return (torch.tensor(levels)[:, None, None] * noise * 3000).round().to(torch.int16)
+
+
+def test_predict_tracks_averages_the_excerpt_probabilities():
+    model = MeanLevel()
+    clips = noise_clips([0.0, 1.0, 0.1])
+    probs = predict_tracks(model, clips, cutoff_hz=16_000, device="cpu", n_excerpts=4)
+    assert probs.shape == (3,)
+    assert probs[0] < probs[2] < probs[1]
+    expected = torch.sigmoid(track_inputs(clips[1], 16_000, 4).mean(dim=(1, 2, 3))).mean()
+    assert probs[1].item() == pytest.approx(expected.item(), rel=1e-5)
+
+
+def test_predict_tracks_runs_the_model_in_eval_mode_once_per_track():
+    model = MeanLevel()
+    predict_tracks(model, noise_clips([1.0, 1.0]), cutoff_hz=8000, device="cpu", n_excerpts=6)
+    assert not model.training
+    assert model.batch_sizes == [6, 6]

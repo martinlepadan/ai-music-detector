@@ -2,6 +2,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 
+from ai_music_detector.data.clips import track_inputs
 from ai_music_detector.models.robust import RobustDetector, estimate_factor, robust_loss
 
 
@@ -88,3 +89,20 @@ def predict_robust(
             estimate_speed_factor.append(sf.cpu())
 
     return torch.cat(probs), torch.cat(labels), torch.cat(estimate_speed_factor)
+
+
+def predict_tracks(
+    model: nn.Module, clips: torch.Tensor, cutoff_hz: float, device: str, n_excerpts: int = 8
+) -> torch.Tensor:
+    """P(AI) of each int16 clip (N, 2, samples): the mean of the probabilities of its `n_excerpts` excerpts
+    (`track_inputs`), the model being run once per clip. CPU tensor (N,), no gradient.
+    """
+    model.eval()
+    clips = clips.to(device)
+    probs = []
+    with torch.no_grad():
+        for clip in clips:
+            logits = model(track_inputs(clip, cutoff_hz, n_excerpts))
+            probs.append(torch.sigmoid(logits).mean())
+
+    return torch.tensor(probs)
