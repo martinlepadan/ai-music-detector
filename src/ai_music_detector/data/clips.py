@@ -34,13 +34,17 @@ def load_clip(path: Path, through_rate: int, seconds: float = 10.0) -> torch.Ten
     if through_rate != SAMPLE_RATE:
         sample = resample(sample, through_rate, SAMPLE_RATE)
 
-    return sample[:, : round(seconds * 44_100)]
+    return sample[:, : round(seconds * SAMPLE_RATE)]
 
 
 def cache_clips(paths: list[Path], through_rate: int, seconds: float = 10.0) -> torch.Tensor:
     """`load_clip` of every path, as int16 (N, 2, samples), full scale 32767, saturated beyond."""
-    clips = torch.stack([load_clip(path, through_rate, seconds) for path in paths])
-    return (clips * 32767).round().clamp(-32768, 32767).to(torch.int16)
+    # converted one at a time: a float32 stack of the FMA train set would take about 22 GB
+    clips = []
+    for path in paths:
+        clip = load_clip(path, through_rate, seconds)
+        clips.append((clip * 32767).round().clamp(-32768, 32767).to(torch.int16))
+    return torch.stack(clips)
 
 
 def cnn_input(waveform: torch.Tensor, cutoff_hz: float) -> torch.Tensor:
@@ -68,10 +72,10 @@ class ClipDataset(Dataset):
         return len(self.labels)
 
     def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor]:
-        g = torch.Generator().manual_seed(torch.randint(0, 1000, (1,)).item())
-        mono_clips = mix_to_mono(self.clips[index].float() / 32767, generator=g)
+        # the global generator, which PyTorch seeds differently in each DataLoader worker
+        mono_clips = mix_to_mono(self.clips[index].float() / 32767, generator=torch.default_generator)
         cut_clips = random_crop(mono_clips, SAMPLE_RATE, self.excerpt_seconds)
-        augmented_clips = cut_clips * (torch.randint(5, 10, (1,)) / 10)
+        augmented_clips = cut_clips * (0.5 + 0.5 * torch.rand(1))
         spectrogram = cnn_input(augmented_clips, self.cutoff_hz)
         return spectrogram, self.labels[index]
 
