@@ -15,3 +15,5 @@ RECONSTRUCTIONS_DIR = ROOT / "data" / "interim" / "reconstructions"
 CLIPS_DIR = ROOT / "data" / "interim" / "clips"
 FAKEPRINTS_DIR = ROOT / "data" / "interim" / "fakeprints"
 PROCESSED_DIR = ROOT / "data" / "processed"
+
+FIGURES_DIR = ROOT / "figures"
