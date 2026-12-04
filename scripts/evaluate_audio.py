@@ -61,9 +61,13 @@ def fingerprint_detectors(ai_source: str, n_linear: int, n_robust: int) -> dict:
     models = {}
     for kind in ("noattack", "attack"):
         linear = LinearDetector(n_linear)
-        linear.load_state_dict(torch.load(CHECKPOINTS_DIR / f"linear_{ai_source}_{kind}.pt", weights_only=True))
+        linear.load_state_dict(
+            torch.load(CHECKPOINTS_DIR / f"linear_{ai_source}_{kind}.pt", map_location="cpu", weights_only=True)
+        )
         robust = RobustDetector(n_robust)
-        robust.load_state_dict(torch.load(CHECKPOINTS_DIR / f"robust_{ai_source}_{kind}.pt", weights_only=True))
+        robust.load_state_dict(
+            torch.load(CHECKPOINTS_DIR / f"robust_{ai_source}_{kind}.pt", map_location="cpu", weights_only=True)
+        )
         models[f"linear {kind}"] = (linear, "linear")
         models[f"robust {kind}"] = (robust, "robust")
         models[f"authors robust {kind}"] = (load_authors_model(ai_source, n_robust, kind), "robust")
@@ -95,7 +99,7 @@ def cnn_scores(ai_source: str, kind: str, factors: torch.Tensor, device: str) ->
     probs = []
 
     model = SpectrogramCNN().to(device)
-    model.load_state_dict(torch.load(CHECKPOINTS_DIR / f"cnn_{ai_source}.pt", weights_only=True))
+    model.load_state_dict(torch.load(CHECKPOINTS_DIR / f"cnn_{ai_source}.pt", map_location="cpu", weights_only=True))
     ai_dataset = torch.load(CLIPS_DIR / f"{ai_source}_test.pt")
     human_dataset = torch.load(CLIPS_DIR / f"{human_source}_test.pt")[: len(ai_dataset)]
     dataset = torch.cat([ai_dataset, human_dataset])

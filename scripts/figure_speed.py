@@ -27,12 +27,16 @@ def main(ai_source: str = "suno_v5") -> None:
 
     linear_test = linear_dataset(ai_source, "test", "resample")
     linear_model = LinearDetector(linear_test.fakeprints.shape[1])
-    linear_model.load_state_dict(torch.load(CHECKPOINTS_DIR / f"linear_{ai_source}_attack.pt", weights_only=True))
+    linear_model.load_state_dict(
+        torch.load(CHECKPOINTS_DIR / f"linear_{ai_source}_attack.pt", map_location="cpu", weights_only=True)
+    )
     linear_scores, labels = predict(linear_model.to(device), DataLoader(linear_test, batch_size=64), device)
 
     robust_test = robust_dataset(ai_source, "test", "resample")
     robust_model = RobustDetector(robust_test.tensors[0].shape[1])
-    robust_model.load_state_dict(torch.load(CHECKPOINTS_DIR / f"robust_{ai_source}_attack.pt", weights_only=True))
+    robust_model.load_state_dict(
+        torch.load(CHECKPOINTS_DIR / f"robust_{ai_source}_attack.pt", map_location="cpu", weights_only=True)
+    )
     robust_scores, robust_labels, _ = predict_robust(
         robust_model.to(device), DataLoader(robust_test, batch_size=64), device
     )

@@ -43,9 +43,13 @@ def detectors(ai_source: str, n_linear: int, n_robust: int) -> dict:
     models = {}
     for kind in ("noattack", "attack"):
         linear = LinearDetector(n_linear)
-        linear.load_state_dict(torch.load(CHECKPOINTS_DIR / f"linear_{ai_source}_{kind}.pt", weights_only=True))
+        linear.load_state_dict(
+            torch.load(CHECKPOINTS_DIR / f"linear_{ai_source}_{kind}.pt", map_location="cpu", weights_only=True)
+        )
         robust = RobustDetector(n_robust)
-        robust.load_state_dict(torch.load(CHECKPOINTS_DIR / f"robust_{ai_source}_{kind}.pt", weights_only=True))
+        robust.load_state_dict(
+            torch.load(CHECKPOINTS_DIR / f"robust_{ai_source}_{kind}.pt", map_location="cpu", weights_only=True)
+        )
         models[f"linear {kind}"] = (linear, "linear")
         models[f"robust {kind}"] = (robust, "robust")
         models[f"authors robust {kind}"] = (load_authors_model(ai_source, n_robust, kind), "robust")

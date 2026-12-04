@@ -58,7 +58,9 @@ def report(name: str, ai_probs: torch.Tensor, human_probs: torch.Tensor) -> None
 def main(device: str = "cuda") -> None:
     for ai_source, (human_source, _, cutoff) in BANDS.items():
         model = SpectrogramCNN().to(device)
-        model.load_state_dict(torch.load(CHECKPOINTS_DIR / f"cnn_{ai_source}.pt", weights_only=True))
+        model.load_state_dict(
+            torch.load(CHECKPOINTS_DIR / f"cnn_{ai_source}.pt", map_location="cpu", weights_only=True)
+        )
         ai_clips = torch.load(CLIPS_DIR / f"{ai_source}_test.pt")
         human_clips = torch.load(CLIPS_DIR / f"{human_source}_test.pt")
 

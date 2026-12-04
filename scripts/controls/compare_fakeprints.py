@@ -63,7 +63,9 @@ def main(n_tracks: int) -> None:
         corr = torch.corrcoef(torch.stack([ours.mean(0), theirs.mean(0)]))[0, 1]
 
         model = LinearDetector(ours.shape[1])
-        model.load_state_dict(torch.load(CHECKPOINTS_DIR / detectors[sample_rate], weights_only=True))
+        model.load_state_dict(
+            torch.load(CHECKPOINTS_DIR / detectors[sample_rate], map_location="cpu", weights_only=True)
+        )
         with torch.no_grad():
             flagged = (torch.sigmoid(model(preprocess(ours))) > 0.5).float().mean()
         print(

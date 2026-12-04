@@ -29,7 +29,9 @@ def main(n_tracks: int) -> None:
         "FMA": split_paths("fma_small.csv", FMA_DIR, "test", n_tracks=n_tracks),
     }
     ours = RobustDetector(3222)
-    ours.load_state_dict(torch.load(CHECKPOINTS_DIR / "robust_suno_v5_attack.pt", weights_only=True))
+    ours.load_state_dict(
+        torch.load(CHECKPOINTS_DIR / "robust_suno_v5_attack.pt", map_location="cpu", weights_only=True)
+    )
     models = {"authors": load_authors_model("suno_v5", 3222, "attack"), "ours": ours}
     generator = torch.Generator().manual_seed(0)
 
