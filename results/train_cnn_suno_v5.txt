@@ -1,0 +1,50 @@
+suno_v5: 568 train clips, 60 val clips, cutoff 16000 Hz, cuda
+epoch   1  loss 0.5537  val loss 0.7005  val AUC 0.8700  lr 1e-03  *
+epoch   2  loss 0.3788  val loss 0.4446  val AUC 0.9156  lr 1e-03  *
+epoch   3  loss 0.4559  val loss 0.4681  val AUC 0.9000  lr 1e-03
+epoch   4  loss 0.4129  val loss 0.5766  val AUC 0.8689  lr 1e-03
+epoch   5  loss 0.3872  val loss 0.4388  val AUC 0.8833  lr 1e-03  *
+epoch   6  loss 0.3788  val loss 0.2582  val AUC 0.9611  lr 1e-03  *
+epoch   7  loss 0.3907  val loss 0.2591  val AUC 0.9656  lr 1e-03
+epoch   8  loss 0.3684  val loss 0.4831  val AUC 0.8844  lr 1e-03
+epoch   9  loss 0.3232  val loss 0.7699  val AUC 0.8878  lr 1e-03
+epoch  10  loss 0.3695  val loss 0.3703  val AUC 0.9300  lr 1e-03
+epoch  11  loss 0.3645  val loss 0.3554  val AUC 0.9189  lr 1e-03
+epoch  12  loss 0.3720  val loss 0.3123  val AUC 0.9578  lr 1e-03
+epoch  13  loss 0.3389  val loss 0.3406  val AUC 0.9200  lr 1e-03
+epoch  14  loss 0.3614  val loss 0.4733  val AUC 0.9233  lr 1e-03
+epoch  15  loss 0.3110  val loss 0.2570  val AUC 0.9756  lr 1e-03  *
+epoch  16  loss 0.2978  val loss 0.8929  val AUC 0.7889  lr 1e-03
+epoch  17  loss 0.2906  val loss 0.3380  val AUC 0.9556  lr 1e-03
+epoch  18  loss 0.2898  val loss 1.3863  val AUC 0.9378  lr 1e-03
+epoch  19  loss 0.3532  val loss 0.4843  val AUC 0.9244  lr 1e-03
+epoch  20  loss 0.2721  val loss 0.4020  val AUC 0.9467  lr 1e-03
+epoch  21  loss 0.2757  val loss 0.4115  val AUC 0.8933  lr 1e-03
+epoch  22  loss 0.2748  val loss 0.4340  val AUC 0.8822  lr 1e-03
+epoch  23  loss 0.2611  val loss 0.8124  val AUC 0.9278  lr 1e-03
+epoch  24  loss 0.2558  val loss 0.2250  val AUC 0.9867  lr 1e-03  *
+epoch  25  loss 0.2118  val loss 1.0795  val AUC 0.7656  lr 1e-03
+epoch  26  loss 0.2049  val loss 2.5753  val AUC 0.9133  lr 1e-03
+epoch  27  loss 0.1807  val loss 0.1577  val AUC 0.9844  lr 1e-03  *
+epoch  28  loss 0.1952  val loss 0.7788  val AUC 0.9411  lr 1e-03
+epoch  29  loss 0.2397  val loss 0.7589  val AUC 0.9689  lr 1e-03
+epoch  30  loss 0.2098  val loss 0.5725  val AUC 0.9544  lr 1e-03
+epoch  31  loss 0.1667  val loss 0.2401  val AUC 0.9822  lr 1e-03
+epoch  32  loss 0.2107  val loss 0.3093  val AUC 0.9733  lr 1e-03
+epoch  33  loss 0.1908  val loss 0.4155  val AUC 0.9567  lr 1e-03
+epoch  34  loss 0.2089  val loss 0.2164  val AUC 0.9689  lr 1e-03
+epoch  35  loss 0.2156  val loss 0.4956  val AUC 0.9544  lr 1e-03
+epoch  36  loss 0.2421  val loss 0.2711  val AUC 0.9722  lr 1e-03
+epoch  37  loss 0.2526  val loss 0.2540  val AUC 0.9744  lr 1e-03
+epoch  38  loss 0.2011  val loss 0.3713  val AUC 0.9356  lr 1e-04
+epoch  39  loss 0.2196  val loss 0.2402  val AUC 0.9822  lr 1e-04
+epoch  40  loss 0.1855  val loss 0.2505  val AUC 0.9589  lr 1e-04
+epoch  41  loss 0.1854  val loss 0.2104  val AUC 0.9722  lr 1e-04
+epoch  42  loss 0.1941  val loss 0.1624  val AUC 0.9867  lr 1e-04
+epoch  43  loss 0.1558  val loss 0.3018  val AUC 0.9511  lr 1e-04
+epoch  44  loss 0.1685  val loss 0.2312  val AUC 0.9678  lr 1e-04
+epoch  45  loss 0.1718  val loss 0.2161  val AUC 0.9744  lr 1e-04
+epoch  46  loss 0.1292  val loss 0.2090  val AUC 0.9711  lr 1e-04
+epoch  47  loss 0.1559  val loss 0.2708  val AUC 0.9600  lr 1e-04
+no better val loss for 20 epochs, best 0.1577
+val AUC by track (8 excerpts each): 0.9922 on 60 tracks

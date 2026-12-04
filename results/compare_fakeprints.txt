@@ -1,0 +1,6 @@
+source                  n mean ours  authors   corr P(AI)>0.5 detector
+FMA 44.1 kHz          200     1.302    1.393  0.471      0.0% linear_suno_v5_noattack.pt
+FMA 16 kHz            200     1.741    1.803  0.594      0.0% linear_suno_v3_5_noattack.pt
+Suno v5 (HF)           30     0.809    0.839  0.820    100.0% linear_suno_v5_noattack.pt
+Suno v3.5 (SONICS)    104     1.205    1.236  0.976    100.0% linear_suno_v3_5_noattack.pt
+Udio 120 (SONICS)      96     1.120    1.122  0.944      0.0% linear_suno_v3_5_noattack.pt

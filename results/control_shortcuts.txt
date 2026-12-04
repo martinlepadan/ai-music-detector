@@ -1,0 +1,22 @@
+suno_v3_5: 104 AI and 104 human test tracks, cutoff 7000 Hz
+  clean                        AUC 1.0000  AI flagged 100.0%  humans flagged   0.0%  median P(AI) humans 0.000
+  humans -7 dB                 AUC 1.0000  AI flagged 100.0%  humans flagged   1.0%  median P(AI) humans 0.003
+  AI +7 dB, saturated          AUC 0.9980  AI flagged  96.2%  humans flagged   0.0%  median P(AI) humans 0.000
+  humans without MP3           AUC 0.9952  AI flagged 100.0%  humans flagged   6.7%  median P(AI) humans 0.002
+  humans, one MP3 pass (40)    AUC 0.9993  AI flagged 100.0%  humans flagged   4.8%  median P(AI) humans 0.000
+  humans MP3 32 then 32        AUC 1.0000  AI flagged 100.0%  humans flagged   0.0%  median P(AI) humans 0.000
+  humans MP3 40 then 40        AUC 0.9993  AI flagged 100.0%  humans flagged   3.8%  median P(AI) humans 0.000
+  AI as SONICS files           AUC 1.0000  AI flagged 100.0%  humans flagged   0.0%  median P(AI) humans 0.000
+udio_v120: 96 AI and 96 human test tracks, cutoff 7000 Hz
+  clean                        AUC 1.0000  AI flagged 100.0%  humans flagged   1.0%  median P(AI) humans 0.001
+  humans -7 dB                 AUC 1.0000  AI flagged 100.0%  humans flagged   1.0%  median P(AI) humans 0.001
+  AI +7 dB, saturated          AUC 1.0000  AI flagged 100.0%  humans flagged   1.0%  median P(AI) humans 0.001
+  humans without MP3           AUC 0.9963  AI flagged 100.0%  humans flagged  15.6%  median P(AI) humans 0.134
+  humans, one MP3 pass (40)    AUC 1.0000  AI flagged 100.0%  humans flagged   2.1%  median P(AI) humans 0.005
+  humans MP3 32 then 32        AUC 1.0000  AI flagged 100.0%  humans flagged   1.0%  median P(AI) humans 0.000
+  humans MP3 40 then 40        AUC 1.0000  AI flagged 100.0%  humans flagged   1.0%  median P(AI) humans 0.002
+  AI as SONICS files           AUC 1.0000  AI flagged 100.0%  humans flagged   1.0%  median P(AI) humans 0.001
+suno_v5: 30 AI and 30 human test tracks, cutoff 16000 Hz
+  clean                        AUC 0.9911  AI flagged  96.7%  humans flagged   6.7%  median P(AI) humans 0.008
+  humans -7 dB                 AUC 0.9733  AI flagged  96.7%  humans flagged  16.7%  median P(AI) humans 0.051
+  AI +7 dB, saturated          AUC 0.9767  AI flagged  93.3%  humans flagged   6.7%  median P(AI) humans 0.008

@@ -1,0 +1,18 @@
+
+suno_v3_5: 104 AI and 104 human test tracks; % of humans flagged (AUC)
+detector                 AI flagged        as FMA files              MP3 32              MP3 40      MP3 32 then 40
+linear noattack              100.0%       0.0% (1.000)       0.0% (1.000)       0.0% (1.000)       0.0% (1.000)
+robust noattack              100.0%       1.0% (1.000)       1.0% (1.000)       0.0% (1.000)       1.0% (1.000)
+authors robust noattack      100.0%       0.0% (1.000)       0.0% (1.000)       0.0% (1.000)       0.0% (1.000)
+linear attack                 67.3%      13.5% (0.877)       4.8% (0.933)       9.6% (0.897)       3.8% (0.954)
+robust attack                 99.0%       1.0% (0.999)       1.0% (1.000)       1.0% (0.999)       1.0% (1.000)
+authors robust attack         99.0%       1.0% (1.000)       1.0% (1.000)       1.0% (1.000)       1.0% (1.000)
+
+udio_v120: 96 AI and 96 human test tracks; % of humans flagged (AUC)
+detector                 AI flagged        as FMA files              MP3 32              MP3 40      MP3 32 then 40
+linear noattack               97.9%       1.0% (0.999)       0.0% (0.999)       1.0% (0.999)       0.0% (0.999)
+robust noattack               97.9%       1.0% (0.996)       0.0% (0.996)       1.0% (0.997)       1.0% (0.997)
+authors robust noattack       97.9%       0.0% (0.996)       0.0% (0.996)       0.0% (0.996)       0.0% (0.996)
+linear attack                  3.1%      12.5% (0.464)      14.6% (0.435)      16.7% (0.431)      15.6% (0.432)
+robust attack                 95.8%       4.2% (0.989)       3.1% (0.989)       4.2% (0.989)       6.2% (0.987)
+authors robust attack         96.9%       4.2% (0.990)       3.1% (0.991)       4.2% (0.991)       6.2% (0.990)
