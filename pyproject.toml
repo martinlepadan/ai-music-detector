@@ -40,6 +40,7 @@ ignore = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["gpu: needs a working CUDA GPU (deselected in CI)"]
 
 [dependency-groups]
 dev = [

@@ -1,4 +1,7 @@
+import pytest
 import torch
+
+pytestmark = pytest.mark.gpu
 
 
 def test_cuda_available() -> None:
