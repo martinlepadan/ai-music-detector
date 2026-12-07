@@ -46,14 +46,14 @@ def main(ai_source: str = "suno_v5") -> None:
     centers = ((edges[:-1] + edges[1:]) / 2).tolist()
 
     fig, ax = plt.subplots(figsize=(6, 3.5))
-    ax.axvspan(0.7, 1.4, color="0.9", label="training factors")
-    ax.plot(centers, f1_by_slice(robust_scores, labels, factors, edges), marker="o", label="robust")
-    ax.plot(centers, f1_by_slice(linear_scores, labels, factors, edges), marker="s", label="linear")
+    ax.axvspan(0.7, 1.4, color="0.9", label="speeds seen in training")
+    ax.plot(centers, f1_by_slice(robust_scores, labels, factors, edges), marker="o", label="robust (2026)")
+    ax.plot(centers, f1_by_slice(linear_scores, labels, factors, edges), marker="s", label="linear (2025)")
     ax.axhline(0.8, color="0.6", linestyle=":", linewidth=1)
     ax.set_xlabel("speed factor")
     ax.set_ylabel("F1")
     ax.set_ylim(0, 1)
-    ax.set_title(f"{ai_source}, trained on attack, tested on resample")
+    ax.set_title(f"{ai_source}, F1 at each speed (both trained with speed changes)", fontsize=10)
     ax.legend(loc="lower left")
     figure = ROOT / "figures" / f"f1_by_factor_{ai_source}.png"
     figure.parent.mkdir(exist_ok=True)

@@ -10,12 +10,12 @@ import polars as pl
 from ai_music_detector.paths import FIGURES_DIR, ROOT
 
 DETECTORS = {
-    "linear noattack": "Linear 2025\nclean-trained",
-    "linear attack": "Linear 2025\nattack-trained",
-    "robust noattack": "Robust 2026\nclean-trained",
-    "robust attack": "Robust 2026\nattack-trained",
-    "authors robust noattack": "Robust 2026, authors'\nclean-trained",
-    "authors robust attack": "Robust 2026, authors'\nattack-trained",
+    "linear noattack": "Linear 2025\ntrained clean",
+    "linear attack": "Linear 2025\ntrained with speed",
+    "robust noattack": "Robust 2026\ntrained clean",
+    "robust attack": "Robust 2026\ntrained with speed",
+    "authors robust noattack": "Robust 2026, authors'\ntrained clean",
+    "authors robust attack": "Robust 2026, authors'\ntrained with speed",
     "cnn": "CNN 2024",
 }
 SOURCES = {"suno_v3_5": "Suno v3.5", "udio_v120": "Udio", "suno_v5": "Suno v5"}
@@ -50,7 +50,15 @@ def draw_source(ax: plt.Axes, results: pl.DataFrame, ai_source: str, metric: str
         rows = rows.sort("x")
         errors = [(rows["value"] - rows["low"]).to_list(), (rows["high"] - rows["value"]).to_list()]
         x = [position + (i - 1) * width for position in rows["x"]]
-        ax.bar(x, rows["value"], width, yerr=errors, capsize=2, label=kind, error_kw={"linewidth": 0.8})
+        ax.bar(
+            x,
+            rows["value"],
+            width,
+            yerr=errors,
+            capsize=2,
+            label={"clean": "clean", "speed": "speed change", "pitch": "pitch shift"}[kind],
+            error_kw={"linewidth": 0.8},
+        )
         for position, value in zip(x, rows["value"], strict=True):
             if value == 0:
                 ax.text(position, 0.01, "0", ha="center", va="bottom", fontsize=7)
@@ -70,7 +78,7 @@ def main(metric: str = "AUC") -> None:
     if metric == "AUC":
         for ax in axes:
             ax.axhline(0.5, color="0.4", linestyle=":", linewidth=1)
-    fig.suptitle(f"{metric} on our own test audio, with 95 % bootstrap intervals", fontsize=11)
+    fig.suptitle(f"{metric} on my own test audio (error bars: 95 % bootstrap intervals)", fontsize=11)
     fig.tight_layout()
     fig.legend(*axes[0].get_legend_handles_labels(), ncols=3, loc="upper right", fontsize=8, frameon=False)
     fig.savefig(FIGURES_DIR / f"audio_results_{metric.rstrip('.').lower()}.png", dpi=150, bbox_inches="tight")

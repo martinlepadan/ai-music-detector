@@ -59,8 +59,8 @@ def main(train_kind: str = "attack") -> None:
     axes[0].text(0.47, 0.55, "threshold 0.5", transform=axes[0].get_xaxis_transform(), ha="right", fontsize=8)
     axes[0].legend(loc="upper left", fontsize=8)
     fig.suptitle(
-        "Robust 2026 detector (ours, trained on attack): pitch shift pulls AI scores under 0.5 but mostly not down "
-        "to the humans' level,\nso the ranking (AUC) holds and the decision at 0.5 (F1) fails",
+        "My robust 2026 detector, trained with speed changes. Pitch shift lowers the AI scores, often under 0.5,\n"
+        "but most of them stay above the humans'",
         fontsize=10,
     )
     fig.tight_layout()

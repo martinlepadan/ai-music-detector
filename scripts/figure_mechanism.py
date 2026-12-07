@@ -88,14 +88,14 @@ def main(ai_source: str = "suno_v5", factor: float = 1.2) -> None:
         axes[0],
         freqs,
         {"human (FMA)": human, f"AI ({ai_source})": ai},
-        f"1. Averaged over {len(ai_paths)} test tracks, AI fakeprints keep regular peaks, human ones flatten out",
+        f"1. Averaged over {len(ai_paths)} test tracks: regular peaks for AI, almost nothing for humans",
     )
     offset = 3
     draw_panel(
         axes[1],
         freqs,
-        {"AI": ai, f"AI sped up x{factor} (+{offset} dB, for legibility)": ai_fast + offset},
-        f"2. Speed x{factor} on a linear axis: the peaks spread apart, the 2025 detector's weights miss them",
+        {"AI": ai, f"AI at {factor}x (raised {offset} dB to see both)": ai_fast + offset},
+        f"2. At {factor}x the peaks spread apart and the 2025 detector's fixed weights miss them",
     )
     for peak in range(math.ceil(fmin / 200) * 200, fmax + 1, 200):
         axes[1].axvline(peak, color="0.6", linewidth=0.4, alpha=0.5, zorder=0)
@@ -106,10 +106,10 @@ def main(ai_source: str = "suno_v5", factor: float = 1.2) -> None:
         log_freqs[:-shift],
         {
             "AI": ai_log[:-shift],
-            f"AI sped up x{factor}, moved back by {shift} log bins": ai_fast_log[shift:],
+            f"AI at {factor}x, slid back {shift} bins": ai_fast_log[shift:],
         },
-        f"3. On a log axis, the same pattern only shifted: correlation {correlation(ai_log, ai_fast_log):.2f} as is, "
-        f"{correlation(ai_log[:-shift], ai_fast_log[shift:]):.2f} once moved back (what the 2026 detector finds)",
+        f"3. On a log axis it's the same curve, shifted: correlation {correlation(ai_log, ai_fast_log):.2f} as is, "
+        f"{correlation(ai_log[:-shift], ai_fast_log[shift:]):.2f} once slid back (what the 2026 detector looks for)",
     )
     axes[2].set_xscale("log")
     ticks = [5000, 6000, 7000, 8000, 10_000, 12_000]
